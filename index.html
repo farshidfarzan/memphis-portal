@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memphis School–Community Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#101d3b;background:#fbfcfd;font:15px system-ui,sans-serif}header,main{padding:0 clamp(16px,3vw,44px)}header{display:flex;gap:24px;align-items:center;justify-content:space-between;min-height:65px;border-bottom:1px solid #e7ecee;background:white;flex-wrap:wrap}header strong{font-size:22px;letter-spacing:-.6px}nav,.actions,.filters,.toggle{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,input,select{font:inherit;border:1px solid #d8e2e5;border-radius:8px;background:white;color:inherit;padding:10px 13px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.95)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #17a699;outline-offset:2px}nav button{border:0}nav .active{border-bottom:3px solid #00877f;border-radius:0}.primary{background:#007c77;color:white;border-color:#007c77}.muted{color:#526074}.badge{background:#edf2f4;border-radius:20px;padding:5px 10px;font-size:12px}main{max-width:1500px;margin:auto}h1{font-size:clamp(29px,3.7vw,48px);line-height:1.08;letter-spacing:-.035em;margin:25px 0 7px}h2{margin:0 0 12px;font-size:23px}.intro{font-size:18px;margin:0 0 21px}.filters{margin-bottom:15px}.filters input{flex:1;min-width:205px}.toggle button[aria-pressed=true]{background:#143d60;color:white}.layout{display:grid;grid-template-columns:minmax(0, 3fr) minmax(245px,1fr);gap:14px}.map,.panel,.list{border:1px solid #e0e8eb;border-radius:12px;background:white}.map{height:clamp(365px,37vw,535px);position:relative;overflow:hidden;background:#e9edeb}.map canvas{width:100%;height:100%;position:absolute}.legend,.map-note{position:absolute;background:#fffffff2;border-radius:8px;padding:10px;font-size:12px;z-index:1}.legend{top:12px;left:12px;display:grid;gap:7px}.map-note{bottom:8px;right:8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.pin{position:absolute;transform:translate(-50%,-100%) rotate(-45deg);width:25px;height:25px;border:2px solid white;border-radius:50% 50% 50% 3px;padding:0;box-shadow:0 2px 4px #0003}.pin:after{content:"";position:absolute;inset:7px;border-radius:50%;background:white}.need{background:#e85a10}.resource{background:#00877f}.partner{background:#153e68}.panel,.list{padding:13px}.entries{display:grid;gap:8px;max-height:385px;overflow:auto}.entry{text-align:left;display:grid;grid-template-columns:12px 1fr auto;gap:9px;align-items:start;line-height:1.5}.entry small{display:block;font-weight:400}.entry .dot{margin-top:7px}.entry .badge{padding:2px 7px}.suggestion{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#e1f5f3;border-radius:10px;margin:15px 0;padding:16px}.suggestion small{display:block}.suggestion strong{font-size:19px}dialog{border:1px solid #d8e2e5;border-radius:14px;padding:24px;max-width:min(460px,90vw);color:inherit}dialog::backdrop{background:#101d3b70}[hidden]{display:none!important}@media(max-width:800px){header{padding-block:12px;gap:12px}.layout{grid-template-columns:1fr}.map{height:380px}.entries{max-height:300px}}
+.school-preview{position:absolute;z-index:3;pointer-events:none;width:max-content;max-width:min(245px,calc(100% - 16px));background:white;border:1px solid #d8e2e5;border-radius:9px;padding:10px 12px;box-shadow:0 5px 18px #101d3b25;font-size:13px}
+.school-preview strong,.school-preview span{display:block}
+.school-preview span{margin-top:4px;color:#526074}
+#registration{width:min(760px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px)}
+.registration-heading{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.registration-heading h2{margin-bottom:4px}
+.registration-intro{margin:0 0 18px}
+.registration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.registration-form{display:grid;align-content:start;gap:12px;padding:16px;border:1px solid #d8e2e5;border-radius:10px;background:#fbfcfd}
+.registration-form h3{margin:0;font-size:18px}
+.registration-form label{display:grid;gap:4px;font-weight:600}
+.registration-form input,.registration-form select{width:100%;font-weight:400}
+.registration-status{margin:0;color:#00635e}
+@media(max-width:590px){.registration-grid{grid-template-columns:1fr}#registration{padding:16px}}
+.workflow-grid, .metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.workflow-card,.report-panel{padding:18px;background:white;border:1px solid #e0e8eb;border-radius:12px}
+.workflow-card h2,.report-panel h2{font-size:19px;margin:10px 0 6px}
+.workflow-card p{margin:0 0 12px}
+.workflow-card button{margin-top:4px}
+.workflow-card .badge{display:inline-block}
+.report-panel{margin:14px 0;overflow:auto}
+.report-panel table{width:100%;border-collapse:collapse;text-align:left}
+.report-panel th,.report-panel td{padding:10px 8px;border-bottom:1px solid #e7ecee}
+.report-panel tbody tr:last-child td{border-bottom:0}
+.metric-value{display:block;font-size:25px;font-weight:700;margin-bottom:4px}
+@media(max-width:740px){.workflow-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}}
+#signInDialog{width:min(570px,calc(100% - 32px));max-width:none}
+.sign-in-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.sign-in-hint{align-self:start;padding:16px;border-radius:10px;background:#e1f5f3}
+.sign-in-hint h3{margin:0 0 8px;font-size:16px}
+.sign-in-hint p{margin:5px 0}
+#signInError{margin:0;color:#9b2525}
+#signInError:empty{display:none}
+header .guest-greeting{font-size:15px;color:#00635e;letter-spacing:normal}
+@media(max-width:480px){.sign-in-grid{grid-template-columns:1fr}.sign-in-hint{grid-row:1}}
+</style>
+</head>
+<body>
+<header>
+<strong>Memphis School–Community Portal</strong>
+<nav aria-label="Portal sections"><button class="active" aria-current="page" data-section="Explore" aria-controls="viewExplore">Explore</button><button data-section="Matches" aria-controls="viewMatches">Matches</button><button data-section="Projects" aria-controls="viewProjects">Projects</button><button data-section="Reports" aria-controls="viewReports">Reports</button></nav>
+<div class="actions"><span class="badge">Concept prototype · Illustrative data</span><button class="primary" id="openRegistration" aria-haspopup="dialog">Register</button><button id="openSignIn" aria-haspopup="dialog">Sign in</button><strong id="guestGreeting" class="guest-greeting" role="status"></strong></div>
+</header>
+<main>
+<div id="viewExplore" data-view="Explore">
+<h1>Connect school needs with community support</h1>
+<p class="intro muted">Explore needs, resources, and opportunities across Memphis.</p>
+<div class="filters">
+<input id="search" type="search" aria-label="Search" placeholder="Search needs, services, or partners">
+<select id="area" aria-label="Neighborhood"><option value="">Neighborhood</option><option>Downtown</option><option>Midtown</option><option>East Memphis</option><option>South Memphis</option><option>North Memphis</option></select>
+<select id="type" aria-label="Resource type"><option value="">Resource type</option><option>Need</option><option>Resource</option><option>Partner</option></select>
+<select id="urgency" aria-label="Urgency"><option value="">Urgency</option><option>High</option><option>Moderate</option><option>Routine</option></select>
+<div class="toggle"><button id="mapButton" aria-pressed="true">Map</button><button id="listButton" aria-pressed="false">List</button></div><button id="export">↓ Export CSV</button>
+</div>
+<div class="layout" id="mapLayout">
+<section class="map" aria-label="Illustrative map of Memphis">
+<canvas id="canvas" width="1000" height="500" aria-hidden="true"></canvas>
+<div class="legend"><span><i class="dot need"></i>School needs</span><span><i class="dot resource"></i>Available resources</span><span><i class="dot partner"></i>Implementation partners</span></div>
+<div id="pins"></div><div id="schoolPreview" class="school-preview" role="tooltip" hidden></div><div class="map-note">Illustrative map · approximate locations</div>
+</section>
+<aside class="panel"><h2>Needs &amp; resources</h2><div class="entries" id="cards" aria-live="polite"></div></aside>
+</div>
+<section id="listLayout" class="list" hidden><h2>Needs &amp; resources</h2><div class="entries" id="list" aria-live="polite"></div></section>
+<div class="suggestion"><div><small class="muted">Suggested collaboration</small><strong>School A + Community Partner B</strong></div><span>Coordinate learning materials for the tutoring program.</span><button class="primary" data-section="Matches">Review match →</button></div>
+</div>
+<div id="viewMatches" data-view="Matches" hidden>
+  <h1>Matches</h1>
+  <p class="intro muted">Review suggested providers for needs submitted by schools.</p>
+  <div class="workflow-grid">
+    <article class="workflow-card">
+      <span class="badge">Suggested</span>
+      <h2>School A + Community Partner B</h2>
+      <p>Learning materials for after-school tutoring.</p>
+      <p class="muted">Confirm the quantity, delivery schedule, and school contact.</p>
+      <button class="primary" data-detail="tutoringMatch">Review match</button>
+    </article>
+    <article class="workflow-card">
+      <span class="badge">Capacity to confirm</span>
+      <h2>School D + Community Partner E</h2>
+      <p>Food supplies for a school pantry.</p>
+      <p class="muted">Confirm weekly quantities and pickup arrangements.</p>
+      <button data-detail="pantryMatch">Review match</button>
+    </article>
+  </div>
+</div>
+<div id="viewProjects" data-view="Projects" hidden>
+  <h1>Projects</h1>
+  <p class="intro muted">Review shared plans, responsibilities, and next milestones.</p>
+  <div class="workflow-grid">
+    <article class="workflow-card">
+      <span class="badge">Planning</span>
+      <h2>School A tutoring support</h2>
+      <p>School A and Community Partner B</p>
+      <p class="muted">Next milestone: confirm materials and assign delivery responsibilities.</p>
+      <button data-detail="tutoringProject">View plan</button>
+    </article>
+    <article class="workflow-card">
+      <span class="badge">In progress</span>
+      <h2>School D food pantry support</h2>
+      <p>School D and Community Partner E</p>
+      <p class="muted">Next milestone: confirm the second pickup and record supplies received.</p>
+      <button data-detail="pantryProject">View plan</button>
+    </article>
+  </div>
+</div>
+<div id="viewReports" data-view="Reports" hidden>
+  <h1>Reports</h1>
+  <p class="intro muted">Review project progress and outstanding follow-up.</p>
+  <div class="metric-grid" id="reportSummary"></div>
+  <section class="report-panel">
+    <h2>Project activity</h2>
+    <table aria-label="Illustrative project activity">
+      <thead><tr><th scope="col">Project</th><th scope="col">Status</th><th scope="col">Deliveries logged</th><th scope="col">Next follow-up</th></tr></thead>
+      <tbody id="reportRows"></tbody>
+    </table>
+  </section>
+</div>
+</main>
+<dialog id="details"><h2 id="dialogTitle"></h2><p id="dialogBody"></p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="registration" aria-labelledby="registrationTitle">
+  <div class="registration-heading">
+    <h2 id="registrationTitle">Register an organization</h2>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </div>
+  <p class="registration-intro muted">Prototype · Use sample information. Submissions are not saved or sent.</p>
+  <div class="registration-grid">
+    <form class="registration-form" id="providerRegistration">
+      <h3>Provider registration</h3>
+      <label>Organization name<input name="organization" required></label>
+      <label>Contact name<input name="contact" required></label>
+      <label>Work email<input name="email" type="email" required></label>
+      <label>Service offered<input name="service" placeholder="e.g., Food pantry supplies" required></label>
+      <button class="primary" type="submit">Register provider</button>
+      <p class="registration-status" role="status"></p>
+    </form>
+    <form class="registration-form" id="schoolRegistration">
+      <h3>School registration</h3>
+      <label>School name<input name="organization" required></label>
+      <label>School representative<input name="contact" required></label>
+      <label>Work email<input name="email" type="email" required></label>
+      <label>Neighborhood<select id="schoolNeighborhood" name="neighborhood" required></select></label>
+      <button class="primary" type="submit">Register school</button>
+      <p class="registration-status" role="status"></p>
+    </form>
+  </div>
+</dialog>
+<dialog id="signInDialog" aria-labelledby="signInTitle" aria-describedby="signInRequired">
+  <div class="registration-heading">
+    <h2 id="signInTitle">Sign in</h2>
+    <form method="dialog"><button>Close</button></form>
+  </div>
+  <p id="signInRequired" class="registration-intro muted" hidden></p>
+  <div class="sign-in-grid">
+    <form id="guestSignIn" class="registration-form" method="dialog" aria-describedby="guestHint">
+      <label>Username<input name="username" autocapitalize="none" spellcheck="false" required autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="off" required></label>
+      <button type="submit" class="primary">Sign in</button>
+      <p id="signInError" role="alert"></p>
+    </form>
+    <aside class="sign-in-hint" id="guestHint">
+      <h3>Guest demo</h3>
+      <p>Username <code>guest</code></p>
+      <p>Password <code>guest</code></p>
+    </aside>
+  </div>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const records = [
+  {name:'School A', service:'After-school tutoring', area:'Downtown', type:'Need', urgency:'High', grades:'Grades 6–8', note:'Seeking volunteers and learning materials.', x:38, y:69},
+  {name:'Community Partner B', service:'Learning materials', area:'North Memphis', type:'Resource', urgency:'Routine', note:'Materials available for a school tutoring program.', x:57, y:37},
+  {name:'University Center C', service:'Project coordination', area:'Midtown', type:'Partner', urgency:'Routine', note:'Potential partner for planning and evaluation.', x:68, y:54},
+  {name:'School D', service:'Food pantry supplies', area:'South Memphis', type:'Need', urgency:'High', grades:'Grades K–5', note:'Seeking regular deliveries of shelf-stable food.', x:44, y:81},
+  {name:'Community Partner E', service:'Food donations', area:'South Memphis', type:'Resource', urgency:'Routine', note:'Weekly pickup available by arrangement.', x:60, y:86},
+  {name:'School F', service:'Family literacy night', area:'Midtown', type:'Need', urgency:'Moderate', grades:'Grades K–5', note:'Seeking bilingual volunteers.', x:70, y:68},
+  {name:'Learning Center G', service:'Volunteer mentors', area:'East Memphis', type:'Resource', urgency:'Routine', note:'Mentors available on weekday afternoons.', x:88, y:51},
+  {name:'Community Hub H', service:'Family outreach', area:'North Memphis', type:'Partner', urgency:'Moderate', note:'Available to coordinate outreach events.', x:47, y:33}
+];
+const controls = ['search','area','type','urgency'].map(byId);
+function visibleRecords() {
+  const [search,area,type,urgency] = controls.map(control => control.value);
+  const query = search.trim().toLowerCase();
+  return records.filter(r => [r.name,r.service,r.area,r.note].join(' ').toLowerCase().includes(query)
+    && (!area || r.area === area) && (!type || r.type === type) && (!urgency || r.urgency === urgency));
+}
+function show(title, body) {
+  byId('dialogTitle').textContent = title;
+  byId('dialogBody').textContent = body;
+  byId('details').showModal();
+}
+function details(record) {
+  show(record.name, [record.service, record.area, record.grades || record.type, record.urgency + ' priority', record.note].join(' · '));
+}
+function entry(record) {
+  const button = document.createElement('button');
+  button.className = 'entry';
+  const dot = document.createElement('i');
+  dot.className = 'dot ' + record.type.toLowerCase();
+  const description = document.createElement('span');
+  description.textContent = record.name;
+  const label = document.createElement('small');
+  label.textContent = record.service + ' · ' + record.area;
+  description.append(label);
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  badge.textContent = record.type;
+  button.append(dot, description, badge);
+  button.onclick = () => details(record);
+  return button;
+}
+const preview = byId('schoolPreview');
+let previewPin;
+function hidePreview() {
+  preview.hidden = true;
+  previewPin?.removeAttribute('aria-describedby');
+  previewPin = undefined;
+}
+function showPreview(pin, record) {
+  hidePreview();
+  const name = document.createElement('strong');
+  name.textContent = record.name;
+  const overview = document.createElement('span');
+  overview.textContent = record.area + ' · ' + record.grades;
+  const need = document.createElement('span');
+  need.textContent = 'Current need: ' + record.service;
+  preview.replaceChildren(name, overview, need);
+  preview.hidden = false;
+  previewPin = pin;
+  pin.setAttribute('aria-describedby', preview.id);
+  const map = pin.closest('.map').getBoundingClientRect();
+  const marker = pin.getBoundingClientRect();
+  const left = marker.left - map.left + (marker.width - preview.offsetWidth) / 2;
+  const above = marker.top - map.top - preview.offsetHeight - 8;
+  preview.style.left = Math.max(8, Math.min(left, map.width - preview.offsetWidth - 8)) + 'px';
+  const top = above >= 8 ? above : marker.bottom - map.top + 8;
+  preview.style.top = Math.max(8, Math.min(top, map.height - preview.offsetHeight - 8)) + 'px';
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') hidePreview();
+});
+window.addEventListener('resize', hidePreview);
+function render() {
+  hidePreview();
+  const visible = visibleRecords();
+  for (const id of ['cards','list']) {
+    byId(id).replaceChildren(...(visible.length ? visible.map(entry) : ['No matching records.']));
+  }
+  byId('pins').replaceChildren(...visible.map(record => {
+    const pin = document.createElement('button');
+    pin.className = 'pin ' + record.type.toLowerCase();
+    pin.style.left = record.x + '%';
+    pin.style.top = record.y + '%';
+    pin.setAttribute('aria-label', record.name + ' — ' + record.service);
+    if (record.grades) {
+      pin.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen') showPreview(pin, record);
+      });
+      pin.addEventListener('pointerleave', () => {
+        if (!pin.matches(':focus-visible')) hidePreview();
+      });
+      pin.addEventListener('focus', () => {
+        if (pin.matches(':focus-visible')) showPreview(pin, record);
+      });
+      pin.addEventListener('blur', hidePreview);
+    }
+    pin.onclick = () => {
+      hidePreview();
+      details(record);
+    };
+    return pin;
+  }));
+}
+function setView(map) {
+  hidePreview();
+  byId('mapLayout').hidden = !map;
+  byId('listLayout').hidden = map;
+  byId('mapButton').setAttribute('aria-pressed', map);
+  byId('listButton').setAttribute('aria-pressed', !map);
+}
+controls.forEach(control => control.addEventListener('input', render));
+byId('mapButton').onclick = () => setView(true);
+byId('listButton').onclick = () => setView(false);
+byId('export').onclick = () => {
+  const rows = [['Organization','Service','Neighborhood','Type','Urgency'], ...visibleRecords().map(r => [r.name,r.service,r.area,r.type,r.urgency])];
+  const url = URL.createObjectURL(new Blob([rows.map(row => row.join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'memphis-resources.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+const detailContent = {
+  tutoringMatch: ['School A + Community Partner B', 'Community Partner B can offer learning materials for School A’s tutoring program. The school representative would confirm which items are needed and the provider would confirm quantities and a delivery date.'],
+  pantryMatch: ['School D + Community Partner E', 'Community Partner E offers food donations in South Memphis. The provider would confirm the quantity it can supply each week and School D would confirm who will receive the food.'],
+  tutoringProject: ['School A tutoring support', 'Status: Planning. School A will prepare an item list. Community Partner B will confirm quantities and propose a delivery date. Both partners will confirm who will receive and log the delivery.'],
+  pantryProject: ['School D food pantry support', 'Status: In progress. Community Partner E prepares food for pickup and School D logs supplies received. One delivery has been logged. The next milestone is to confirm the second pickup.']
+};
+const views = [...document.querySelectorAll('[data-view]')];
+const navigation = [...document.querySelectorAll('nav [data-section]')];
+function openView(section, moveFocus = false) {
+  hidePreview();
+  if (!guestSignedIn && section !== 'Explore') {
+    openSignIn(section);
+    return;
+  }
+  for (const view of views) view.hidden = view.dataset.view !== section;
+  for (const button of navigation) {
+    const active = button.dataset.section === section;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  if (moveFocus) {
+    const heading = byId('view' + section).querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+document.querySelectorAll('[data-section]').forEach(button => {
+  button.onclick = () => {
+    const section = button.dataset.section;
+    openView(section, !button.closest('nav'));
+  };
+});
+document.querySelectorAll('[data-detail]').forEach(button => {
+  button.onclick = () => show(...detailContent[button.dataset.detail]);
+});
+const reportProjects = [
+  {name:'School A tutoring support', status:'Planning', deliveries:0, next:'Confirm materials and delivery responsibilities'},
+  {name:'School D food pantry support', status:'In progress', deliveries:1, next:'Confirm the second pickup'}
+];
+for (const project of reportProjects) {
+  const row = document.createElement('tr');
+  for (const value of [project.name, project.status, project.deliveries, project.next]) {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    row.append(cell);
+  }
+  byId('reportRows').append(row);
+}
+for (const [label, value] of [
+  ['Projects', reportProjects.length],
+  ['In progress', reportProjects.filter(project => project.status === 'In progress').length],
+  ['Deliveries logged', reportProjects.reduce((total, project) => total + project.deliveries, 0)]
+]) {
+  const card = document.createElement('div');
+  card.className = 'workflow-card';
+  const count = document.createElement('strong');
+  count.className = 'metric-value';
+  count.textContent = value;
+  card.append(count, label);
+  byId('reportSummary').append(card);
+}
+function drawMap() {
+  const context = byId('canvas').getContext('2d');
+  context.fillStyle = '#e9edeb';
+  context.fillRect(0,0,1000,500);
+  context.fillStyle = '#cee4cf';
+  for (const [x,y,w,h] of [[412,40,48,53],[631,103,56,62],[818,225,86,57],[480,329,50,60],[735,389,80,40],[910,43,55,92],[115,320,57,42]]) context.fillRect(x,y,w,h);
+  context.strokeStyle = '#fff';
+  context.lineWidth = 2;
+  for (let x=15; x<1000; x+=23) {
+    context.beginPath(); context.moveTo(x,0); context.bezierCurveTo(x-35,150,x+30,290,x-24,500); context.stroke();
+  }
+  for (let y=16; y<500; y+=19) {
+    context.beginPath(); context.moveTo(0,y); context.bezierCurveTo(250,y+35,680,y-38,1000,y+15); context.stroke();
+  }
+  context.strokeStyle = '#a5d8f0';
+  context.lineWidth = 67;
+  context.beginPath(); context.moveTo(340,-25); context.bezierCurveTo(185,100,361,142,216,268); context.bezierCurveTo(140,330,270,390,83,510); context.stroke();
+  for (const color of ['#aeb9c0','#fff']) {
+    context.strokeStyle = color;
+    context.lineWidth = color === '#fff' ? 2 : 6;
+    context.beginPath();context.moveTo(0,240);context.bezierCurveTo(320,189,540,300,1000,191);context.moveTo(374,500);context.bezierCurveTo(312,350,443,130,483,0);context.stroke();
+  }
+  context.fillStyle = '#183c58';
+  context.font = 'bold 27px system-ui'; context.fillText('Memphis',314,289);
+  context.font = '16px system-ui';
+  for(const [label,x,y] of [['North Memphis',465,136],['Downtown',330,372],['Midtown',570,303],['East Memphis',800,284],['South Memphis',488,396],['Mississippi River',74,345]]) context.fillText(label,x,y);
+}
+const registration = byId('registration');
+byId('schoolNeighborhood').replaceChildren(...Array.from(byId('area').options, option => option.cloneNode(true)));
+byId('openRegistration').addEventListener('click', () => registration.showModal());
+for (const id of ['providerRegistration', 'schoolRegistration']) {
+  const form = byId(id);
+  const status = form.querySelector('[role="status"]');
+  form.addEventListener('input', () => { status.textContent = ''; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    status.textContent = 'Demo registration complete. No information was saved or sent.';
+  });
+}
+registration.addEventListener('close', () => {
+  for (const form of registration.querySelectorAll('.registration-form')) {
+    form.reset();
+    form.querySelector('[role="status"]').textContent = '';
+  }
+});
+const signInDialog = byId('signInDialog');
+const signInForm = byId('guestSignIn');
+const signInError = byId('signInError');
+const signInButton = byId('openSignIn');
+const signInRequired = byId('signInRequired');
+let guestSignedIn = false;
+let requestedView = 'Explore';
+
+function openSignIn(section = 'Explore') {
+  requestedView = section;
+  signInRequired.hidden = section === 'Explore';
+  signInRequired.textContent = section === 'Explore' ? '' : 'Sign in to view ' + section + '.';
+  signInDialog.showModal();
+}
+
+signInButton.addEventListener('click', () => openSignIn());
+signInForm.addEventListener('input', () => { signInError.textContent = ''; });
+signInForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const credentials = new FormData(signInForm);
+  if (credentials.get('username').trim() !== 'guest' || credentials.get('password') !== 'guest') {
+    signInError.textContent = 'Enter guest for both the username and password.';
+    return;
+  }
+  guestSignedIn = true;
+  signInDialog.close();
+  openView(requestedView, true);
+  signInButton.hidden = true;
+  byId('guestGreeting').textContent = 'Welcome Guest';
+});
+signInDialog.addEventListener('close', () => {
+  signInForm.reset();
+  signInError.textContent = '';
+});
+drawMap();
+render();
+</script>
+</body>
+</html>
